@@ -1,6 +1,6 @@
-# TN Elections 2026 — Dashboard Clone
+# TN Elections 2026 — Dashboard 
 
-A full functional clone of [tnelections2026.in](https://tnelections2026.in), built as static HTML/CSS/JS — ready for GitHub Pages deployment.
+A full functional dashboard for Tn elections 2026 analysis, built as static HTML/CSS/JS — ready for GitHub Pages deployment.
 
 ## Pages
 
