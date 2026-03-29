@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – About</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">About This Dashboard</h1>
+    <p class="page-subtitle">Data sources, methodology, and project information.</p>
+  </div>
+</div>
+
+<main class="main" style="max-width:760px">
+
+  <div class="section">
+    <div class="section-header"><span class="section-title">About</span></div>
+    <div class="chart-box" style="line-height:1.8">
+      <p style="margin-bottom:12px">This dashboard tracks the <strong>2026 Tamil Nadu Legislative Assembly (TNLA) Election</strong> — covering all 234 constituencies across the state. It provides candidate-level data, elector statistics, alliance seat-sharing breakdowns, manifesto comparisons, and historical results analysis.</p>
+      <p style="margin-bottom:12px">The project aims to make election data more accessible to citizens, journalists, and researchers.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-title">Data Sources</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data Type</th><th>Source</th><th>Update Frequency</th></tr></thead>
+        <tbody>
+          <tr><td>Candidate Data</td><td>Election Commission of India (ECI)</td><td>On nomination filing</td></tr>
+          <tr><td>Elector Statistics</td><td>Tamil Nadu Chief Electoral Officer</td><td>Quarterly rolls</td></tr>
+          <tr><td>Alliance Structures</td><td>Party announcements + ECI filings</td><td>As announced</td></tr>
+          <tr><td>Manifesto Data</td><td>Official party publications</td><td>On release</td></tr>
+          <tr><td>Historical Results</td><td>ECI Result Archives (2011–2021)</td><td>Static</td></tr>
+          <tr><td>Counting Results</td><td>ECI Live Results Portal</td><td>Live on May 4, 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-title">Pages</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Page</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><a href="index.html" style="color:var(--accent2)">Home</a></td><td>Election overview, KPIs, schedule, key constituencies</td></tr>
+          <tr><td><a href="alliances.html" style="color:var(--accent2)">Alliances</a></td><td>Seat-sharing breakdown per alliance</td></tr>
+          <tr><td><a href="manifesto.html" style="color:var(--accent2)">Manifesto</a></td><td>Key promises from major parties</td></tr>
+          <tr><td><a href="candidates.html" style="color:var(--accent2)">Candidates</a></td><td>Searchable candidate explorer with filters</td></tr>
+          <tr><td><a href="constituencies.html" style="color:var(--accent2)">Constituencies</a></td><td>All 234 segments with elector data</td></tr>
+          <tr><td><a href="elector-stats.html" style="color:var(--accent2)">Elector Statistics</a></td><td>Gender, age, district-level voter data</td></tr>
+          <tr><td><a href="results.html" style="color:var(--accent2)">Results & Analysis</a></td><td>Historical analysis, countdown, 2021 trends</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-title">Disclaimer</span></div>
+    <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.15);border-radius:6px;padding:14px 16px;font-size:12px;color:var(--muted);line-height:1.7">
+      This dashboard is for <strong style="color:var(--text)">informational purposes only</strong>. Data is sourced from publicly available ECI and TN CEO records. Alliance structures and candidate lists may change until the last date of withdrawal (Apr 9, 2026). Manifesto data is indicative. This project has no political affiliation.
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('about.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+</script>
+</body>
+</html>

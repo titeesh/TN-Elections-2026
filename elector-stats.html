@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Elector Statistics</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">Elector Statistics</h1>
+    <p class="page-subtitle">Voter registration, gender break-up, and district-level elector data.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- KPI -->
+  <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div class="stat-card">
+      <div class="stat-label">Total Electors</div>
+      <div class="stat-value">6.23 Cr</div>
+      <div class="stat-sub">62,347,000 registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Male Electors</div>
+      <div class="stat-value" style="color:var(--accent)">3.14 Cr</div>
+      <div class="stat-sub">50.5% of total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Female Electors</div>
+      <div class="stat-value" style="color:#f472b6">3.09 Cr</div>
+      <div class="stat-sub">49.5% of total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">New Voters</div>
+      <div class="stat-value" style="color:var(--green)">21 L</div>
+      <div class="stat-sub">First-time voters 2026</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Youth (18–25)</div>
+      <div class="stat-value" style="color:var(--amber)">87 L</div>
+      <div class="stat-sub">14% of electorate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">2021 Turnout</div>
+      <div class="stat-value">72.8%</div>
+      <div class="stat-sub">Previous assembly election</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <div class="chart-box-title">Elector Distribution (Gender) – State Level</div>
+      <canvas id="genderPie" height="240"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Voter Age Profile</div>
+      <canvas id="ageBar" height="240"></canvas>
+    </div>
+  </div>
+
+  <!-- District table -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">District-wise Data</span>
+      <input type="search" id="f-dist" placeholder="Filter district…" style="font-size:12px;padding:4px 8px;width:180px">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>District</th>
+            <th>Male Electors</th>
+            <th>Female Electors</th>
+            <th>Total</th>
+            <th>Gender Ratio (F/1000M)</th>
+            <th>2021 Turnout</th>
+          </tr>
+        </thead>
+        <tbody id="district-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Turnout chart -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">District-wise 2021 Turnout</span>
+    </div>
+    <div class="chart-box">
+      <canvas id="turnoutBar" height="280"></canvas>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('elector-stats.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+const e = DATA.electorStats;
+
+// Gender pie
+new Chart(document.getElementById('genderPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Male','Female'],
+    datasets: [{ data:[e.male, e.female], backgroundColor:['#3b82f6','#f472b6'], borderWidth:2, borderColor:'#131720' }]
+  },
+  options: { cutout:'60%', plugins:{ legend:{ labels:{ color:'#7a8ba8', font:{size:11} } } } }
+});
+
+// Age bar
+new Chart(document.getElementById('ageBar'), {
+  type: 'bar',
+  data: {
+    labels: e.ageGroups.map(g => g.group),
+    datasets: [{
+      data: e.ageGroups.map(g => g.count / 1000000),
+      backgroundColor: ['#60a5fa','#3b82f6','#2563eb','#1d4ed8','#1e40af','#1e3a8a'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: { legend:{display:false} },
+    scales: {
+      x: { grid:{display:false}, ticks:{color:'#7a8ba8'} },
+      y: { grid:{color:'#252d3d'}, ticks:{color:'#7a8ba8', callback: v => v+'M'} }
+    }
+  }
+});
+
+// Turnout bar
+new Chart(document.getElementById('turnoutBar'), {
+  type: 'bar',
+  data: {
+    labels: e.districtData.map(d => d.district),
+    datasets: [{
+      label: '2021 Turnout %',
+      data: e.districtData.map(d => d.turnout2021),
+      backgroundColor: e.districtData.map(d => d.turnout2021 >= 74 ? '#22c55e' : d.turnout2021 >= 72 ? '#3b82f6' : '#f59e0b'),
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: { legend:{display:false} },
+    scales: {
+      x: { grid:{display:false}, ticks:{color:'#7a8ba8',font:{size:10}} },
+      y: { grid:{color:'#252d3d'}, ticks:{color:'#7a8ba8'}, min:68, max:78, callback: v => v+'%' }
+    }
+  }
+});
+
+function renderTable(data) {
+  document.getElementById('district-tbody').innerHTML = data.map(d => {
+    const ratio = Math.round(d.female/d.male*1000);
+    const tColor = d.turnout2021 >= 74 ? 'var(--green)' : d.turnout2021 >= 72 ? 'var(--accent2)' : 'var(--amber)';
+    return `
+    <tr>
+      <td style="font-weight:500">${d.district}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent)">${(d.male/100000).toFixed(2)} L</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#f472b6">${(d.female/100000).toFixed(2)} L</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${(d.total/100000).toFixed(2)} L</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${ratio}</td>
+      <td style="color:${tColor};font-family:'IBM Plex Mono',monospace;font-size:12px">${d.turnout2021}%</td>
+    </tr>`;
+  }).join('');
+}
+
+renderTable(e.districtData);
+
+document.getElementById('f-dist').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  renderTable(e.districtData.filter(d => d.district.toLowerCase().includes(q)));
+});
+</script>
+</body>
+</html>

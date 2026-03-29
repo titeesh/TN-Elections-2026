@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Manifesto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">Manifesto Tracker</h1>
+    <p class="page-subtitle">Key promises and policy pledges from major alliances and parties contesting TNLA 2026.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:6px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--amber)">
+    ⚠ Manifesto data is indicative based on public announcements. Official manifesto documents will be linked as released.
+  </div>
+
+  <div id="manifesto-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px"></div>
+
+  <!-- Compare section -->
+  <div class="section" style="margin-top:32px">
+    <div class="section-header">
+      <span class="section-title">Cross-Party Promise Comparison</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Policy Area</th>
+            <th style="color:#e63946">DMK (SPA+)</th>
+            <th style="color:#457b9d">ADMK (NDA+)</th>
+            <th style="color:#2d6a4f">TVK</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted)">Direct Cash Transfer</td>
+            <td>₹1,000/mo increase</td>
+            <td>₹5,000/mo homemakers</td>
+            <td>₹2,000/mo BPL</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted)">Education</td>
+            <td>Free higher education</td>
+            <td>Scholarships + hostels</td>
+            <td>Zero-fee colleges</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted)">Employment</td>
+            <td>2L govt jobs / 5yr</td>
+            <td>Industrial corridor</td>
+            <td>TN Startup Fund</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted)">Health</td>
+            <td>₹10L universal cover</td>
+            <td>Amma clinics expansion</td>
+            <td>Dravidian welfare+</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted)">Infrastructure</td>
+            <td>Solar for all households</td>
+            <td>10,000 km road upgrade</td>
+            <td>Smart village programme</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('manifesto.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+document.getElementById('manifesto-grid').innerHTML = DATA.manifestos.map(m => `
+  <div class="manifesto-card" style="border-left-color:${m.color}">
+    <div class="manifesto-title" style="color:${m.color}">${m.party}</div>
+    <div class="manifesto-alliance">${m.alliance}</div>
+    <ul class="manifesto-list">
+      ${m.highlights.map(h => `<li>${h}</li>`).join('')}
+    </ul>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

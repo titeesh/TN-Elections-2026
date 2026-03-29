@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Constituencies</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">Constituency Explorer</h1>
+    <p class="page-subtitle">Detailed elector data and candidate information for all 234 Assembly segments.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">District</span>
+      <select id="f-district">
+        <option value="">All Districts</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">2021 Winner</span>
+      <select id="f-winner">
+        <option value="">All</option>
+        <option>DMK</option>
+        <option>ADMK</option>
+        <option>BJP</option>
+        <option>INC</option>
+      </select>
+    </div>
+    <input type="search" id="f-search" class="search-box" placeholder="Search constituency…">
+    <span style="margin-left:auto;font-size:12px;color:var(--muted)" id="count-lbl">20 constituencies shown</span>
+  </div>
+
+  <!-- Cards grid -->
+  <div class="candidate-grid" id="const-grid"></div>
+
+  <div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">
+    Showing sample of 20 constituencies. Full 234-segment dataset loads from data source in production.
+  </div>
+
+  <!-- Detail modal -->
+  <div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center">
+    <div id="modal-box" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;max-width:460px;width:90%;position:relative">
+      <button onclick="closeModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('constituencies.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+// Populate district filter
+const districts = [...new Set(DATA.constituencies.map(c => c.district))].sort();
+const sel = document.getElementById('f-district');
+districts.forEach(d => {
+  const o = document.createElement('option'); o.value=d; o.textContent=d; sel.appendChild(o);
+});
+
+function filtered() {
+  const dist   = document.getElementById('f-district').value;
+  const winner = document.getElementById('f-winner').value;
+  const search = document.getElementById('f-search').value.toLowerCase();
+  return DATA.constituencies.filter(c => {
+    if (dist   && c.district    !== dist)   return false;
+    if (winner && c.prev_winner !== winner)  return false;
+    if (search && !c.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function render() {
+  const data = filtered();
+  document.getElementById('count-lbl').textContent = `${data.length} constituencies shown`;
+  document.getElementById('const-grid').innerHTML = data.map(c => {
+    const mPct = (c.elector_m / c.total * 100).toFixed(0);
+    const fPct = (100 - mPct);
+    const winColor = partyColor(c.prev_winner);
+    return `
+    <div class="constituency-card" onclick="openModal(${c.id})">
+      <div class="constituency-name">${c.name}</div>
+      <div class="constituency-district">📍 ${c.district}</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:11px;color:var(--muted)">Total Electors</span>
+        <span style="font-size:12px;font-family:'IBM Plex Mono',monospace">${c.total.toLocaleString()}</span>
+      </div>
+      <div class="elector-bar">
+        <span class="elector-bar-fill-m" style="width:${mPct}%"></span>
+        <span class="elector-bar-fill-f" style="width:${fPct}%"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:10px">
+        <span>♂ ${mPct}%</span><span>♀ ${fPct}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;color:var(--muted)">2021 Winner</span>
+        <span class="dot" style="background:${winColor}"></span>
+        <span style="font-size:12px;font-weight:600;color:${winColor}">${c.prev_winner}</span>
+        <span style="font-size:11px;color:var(--green)">+${c.prev_margin.toLocaleString()}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  const c = DATA.constituencies.find(x => x.id === id);
+  if (!c) return;
+  const winCol = partyColor(c.prev_winner);
+  const constCandidates = DATA.candidates.filter(x => x.constituency === c.name);
+  const candHTML = constCandidates.length
+    ? constCandidates.map(x => `
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span class="dot" style="background:${partyColor(x.party)}"></span>
+        <span style="font-weight:500">${x.name}</span>
+        <span style="color:${partyColor(x.party)};font-size:11px">${x.party}</span>
+        <span style="margin-left:auto">${x.incumbent ? '<span class="tag tag-incumbent" style="font-size:9px">INC</span>' : ''}</span>
+      </div>`).join('')
+    : '<div style="color:var(--muted);font-size:12px">No candidate data for this constituency in sample.</div>';
+
+  document.getElementById('modal-content').innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:4px">${c.name}</h2>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:16px">📍 ${c.district} · Constituency #${c.id}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div class="stat-card" style="padding:12px">
+        <div class="stat-label">Total Electors</div>
+        <div class="stat-value" style="font-size:18px">${c.total.toLocaleString()}</div>
+      </div>
+      <div class="stat-card" style="padding:12px">
+        <div class="stat-label">2021 Winner</div>
+        <div class="stat-value" style="font-size:18px;color:${winCol}">${c.prev_winner}</div>
+        <div class="stat-sub">Margin: +${c.prev_margin.toLocaleString()}</div>
+      </div>
+      <div class="stat-card" style="padding:12px">
+        <div class="stat-label">Male Electors</div>
+        <div class="stat-value" style="font-size:16px;color:var(--accent)">${c.elector_m.toLocaleString()}</div>
+      </div>
+      <div class="stat-card" style="padding:12px">
+        <div class="stat-label">Female Electors</div>
+        <div class="stat-value" style="font-size:16px;color:#f472b6">${c.elector_f.toLocaleString()}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px">2026 Candidates</div>
+    ${candHTML}
+  `;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+['f-district','f-winner','f-search'].forEach(id => {
+  document.getElementById(id).addEventListener('change', render);
+  document.getElementById(id).addEventListener('input', render);
+});
+
+render();
+</script>
+</body>
+</html>

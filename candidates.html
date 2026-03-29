@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Candidates</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">Candidates Explorer</h1>
+    <p class="page-subtitle">Search and filter 2,812 candidates across all parties and constituencies.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Alliance</span>
+      <select id="f-alliance">
+        <option value="">All</option>
+        <option>SPA / DMK+</option>
+        <option>NDA / ADMK+</option>
+        <option>TVK Alliance</option>
+        <option>NTK</option>
+        <option>PMK(R) Alliance</option>
+        <option>Others/Ind</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Party</span>
+      <select id="f-party">
+        <option value="">All</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Gender</span>
+      <select id="f-gender">
+        <option value="">All</option>
+        <option value="M">Male</option>
+        <option value="F">Female</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <select id="f-status">
+        <option value="">All</option>
+        <option value="incumbent">Incumbent</option>
+        <option value="new">New Candidate</option>
+      </select>
+    </div>
+    <input type="search" class="search-box" id="f-search" placeholder="Search name or constituency…">
+  </div>
+
+  <!-- View toggle -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="btn-cards" onclick="setView('cards')">Card View</button>
+    <button class="tab-btn" id="btn-table" onclick="setView('table')">Table View</button>
+    <span style="margin-left:auto;font-size:12px;color:var(--muted);align-self:center" id="count-label">Showing 20 of 2,812</span>
+  </div>
+
+  <!-- Card View -->
+  <div id="view-cards">
+    <div class="candidate-grid" id="candidate-grid"></div>
+    <div style="text-align:center;padding:20px;color:var(--muted);font-size:12px" id="mock-note">
+      Showing sample of 20 candidates. Full dataset (2,812) would load from API/JSON in production.
+    </div>
+  </div>
+
+  <!-- Table View -->
+  <div id="view-table" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Party</th><th>Alliance</th>
+            <th>Constituency</th><th>Gender</th><th>Status</th><th>Age</th>
+          </tr>
+        </thead>
+        <tbody id="candidate-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('candidates.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+// Populate party filter
+const parties = [...new Set(DATA.candidates.map(c => c.party))].sort();
+const partySelect = document.getElementById('f-party');
+parties.forEach(p => {
+  const o = document.createElement('option');
+  o.value = p; o.textContent = p;
+  partySelect.appendChild(o);
+});
+
+let currentView = 'cards';
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-cards').style.display = v==='cards' ? '' : 'none';
+  document.getElementById('view-table').style.display = v==='table' ? '' : 'none';
+  document.getElementById('btn-cards').classList.toggle('active', v==='cards');
+  document.getElementById('btn-table').classList.toggle('active', v==='table');
+  render();
+}
+
+function filtered() {
+  const alliance = document.getElementById('f-alliance').value;
+  const party    = document.getElementById('f-party').value;
+  const gender   = document.getElementById('f-gender').value;
+  const status   = document.getElementById('f-status').value;
+  const search   = document.getElementById('f-search').value.toLowerCase();
+
+  return DATA.candidates.filter(c => {
+    if (alliance && c.alliance !== alliance) return false;
+    if (party    && c.party    !== party)    return false;
+    if (gender   && c.gender   !== gender)   return false;
+    if (status === 'incumbent' && !c.incumbent) return false;
+    if (status === 'new'       &&  c.incumbent) return false;
+    if (search && !c.name.toLowerCase().includes(search) && !c.constituency.toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function render() {
+  const data = filtered();
+  document.getElementById('count-label').textContent = `Showing ${data.length} of 2,812`;
+
+  // Cards
+  document.getElementById('candidate-grid').innerHTML = data.map(c => {
+    const col = partyColor(c.party);
+    const statusTag = c.incumbent
+      ? '<span class="tag tag-incumbent">Incumbent</span>'
+      : '<span class="tag tag-new">New</span>';
+    const genderTag = c.gender === 'F'
+      ? '<span class="tag tag-female">Female</span>'
+      : '<span class="tag tag-male">Male</span>';
+    return `
+    <div class="candidate-card" style="border-left:3px solid ${col}">
+      <div class="candidate-name">${c.name}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+        <span class="dot" style="background:${col}"></span>
+        <span style="font-size:12px;font-weight:600;color:${col}">${c.party}</span>
+        <span style="font-size:11px;color:var(--muted)">· ${c.alliance}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${c.constituency}</div>
+      <div class="candidate-meta">
+        ${statusTag}${genderTag}
+        <span class="tag" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted)">Age ${c.age}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Table
+  document.getElementById('candidate-tbody').innerHTML = data.map((c,i) => {
+    const col = partyColor(c.party);
+    return `
+    <tr>
+      <td style="color:var(--muted);font-size:11px">${i+1}</td>
+      <td style="font-weight:500">${c.name}</td>
+      <td><span class="dot" style="background:${col}"></span> <span style="color:${col};font-weight:600">${c.party}</span></td>
+      <td style="color:var(--muted);font-size:12px">${c.alliance}</td>
+      <td style="color:var(--accent2)">${c.constituency}</td>
+      <td>${c.gender === 'F' ? '♀ Female' : '♂ Male'}</td>
+      <td>${c.incumbent ? '<span class="tag tag-incumbent">Incumbent</span>' : '<span class="tag tag-new">New</span>'}</td>
+      <td style="font-family:\'IBM Plex Mono\',monospace;font-size:12px">${c.age}</td>
+    </tr>`;
+  }).join('');
+}
+
+['f-alliance','f-party','f-gender','f-status','f-search'].forEach(id => {
+  document.getElementById(id).addEventListener('change', render);
+  document.getElementById(id).addEventListener('input', render);
+});
+
+render();
+</script>
+</body>
+</html>

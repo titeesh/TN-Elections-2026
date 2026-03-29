@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Results & Analysis</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026</span></div>
+    <h1 class="page-title">Results & Analysis</h1>
+    <p class="page-subtitle">Historical analysis, pre-poll indicators, and 2021 vs 2026 comparison.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- Awaiting results banner -->
+  <div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:24px;margin-bottom:24px;text-align:center">
+    <div style="font-size:28px;margin-bottom:8px">🗳️</div>
+    <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px">Counting Day: May 4, 2026</div>
+    <div style="font-size:12px;color:var(--muted)">Results will be updated live from ECI portal. Check back on counting day.</div>
+    <div id="countdown" style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--accent2);margin-top:12px"></div>
+  </div>
+
+  <!-- 2021 Historical Charts -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">2021 Election Results – Historical Reference</span>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-box-title">2021 Seat Results</div>
+        <canvas id="result2021" height="240"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title">2021 Vote Share (%)</div>
+        <canvas id="voteShare2021" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Swing analysis -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Pre-Poll Indicators – Key Metrics</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+      <div class="chart-box">
+        <div class="chart-box-title" style="margin-bottom:4px">Anti-Incumbency Signal</div>
+        <div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--amber)">Moderate</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Based on welfare delivery surveys</div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title" style="margin-bottom:4px">Youth Voter Surge</div>
+        <div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--green)">+21 L</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">New enrollments since 2021</div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title" style="margin-bottom:4px">Women's Vote Intent</div>
+        <div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:#f472b6">High</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Welfare scheme beneficiaries</div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title" style="margin-bottom:4px">Rural vs Urban Split</div>
+        <div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--accent2)">65:35</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Rural–urban constituency ratio</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical trend -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">TN Election Trend (2011–2021)</span>
+    </div>
+    <div class="chart-box">
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Close races 2021 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">2021 Close Races – Margin &lt; 5,000 Votes</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Constituency</th><th>Winner</th><th>Runner-up</th><th>Margin</th><th>Swing Risk 2026</th></tr></thead>
+        <tbody id="close-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('results.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+// Countdown
+function tick() {
+  const countingDay = new Date('2026-05-04T08:00:00');
+  const now = new Date();
+  const diff = countingDay - now;
+  if (diff <= 0) {
+    document.getElementById('countdown').textContent = 'Results Live';
+    return;
+  }
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor((diff%86400000)/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  document.getElementById('countdown').textContent = `${d}d ${h}h ${m}m ${s}s to Counting`;
+}
+tick(); setInterval(tick, 1000);
+
+// 2021 seats
+new Chart(document.getElementById('result2021'), {
+  type: 'bar',
+  data: {
+    labels: ['DMK+', 'ADMK+', 'Others'],
+    datasets: [{
+      data: [159, 66, 9],
+      backgroundColor: ['#e63946','#457b9d','#6b7280'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{grid:{display:false},ticks:{color:'#7a8ba8'}},
+      y:{grid:{color:'#252d3d'},ticks:{color:'#7a8ba8'}}
+    }
+  }
+});
+
+// 2021 vote share
+new Chart(document.getElementById('voteShare2021'), {
+  type: 'doughnut',
+  data: {
+    labels: ['DMK+','ADMK+','TVK/MNM','Others'],
+    datasets: [{
+      data:[45.3, 33.2, 7.8, 13.7],
+      backgroundColor:['#e63946','#457b9d','#2d6a4f','#6b7280'],
+      borderWidth:2, borderColor:'#131720'
+    }]
+  },
+  options:{ cutout:'55%', plugins:{legend:{labels:{color:'#7a8ba8',font:{size:11}}}} }
+});
+
+// Trend
+new Chart(document.getElementById('trendChart'), {
+  type:'line',
+  data:{
+    labels:['2011','2016','2021'],
+    datasets:[
+      { label:'DMK+', data:[23,89,159], borderColor:'#e63946', backgroundColor:'rgba(230,57,70,.1)', tension:0.3, fill:true, pointRadius:5 },
+      { label:'ADMK+', data:[203,136,66], borderColor:'#457b9d', backgroundColor:'rgba(69,123,157,.1)', tension:0.3, fill:true, pointRadius:5 }
+    ]
+  },
+  options:{
+    plugins:{legend:{labels:{color:'#7a8ba8',font:{size:11}}}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:'#7a8ba8'}},
+      y:{grid:{color:'#252d3d'},ticks:{color:'#7a8ba8'},min:0,max:234}
+    }
+  }
+});
+
+// Close races
+const closeRaces = DATA.constituencies.filter(c => c.prev_margin < 8000).slice(0,8);
+document.getElementById('close-tbody').innerHTML = closeRaces.map(c => {
+  const winCol = partyColor(c.prev_winner);
+  const risk = c.prev_margin < 3000 ? '<span style="color:var(--red);font-weight:600">High</span>'
+             : c.prev_margin < 6000 ? '<span style="color:var(--amber)">Medium</span>'
+             : '<span style="color:var(--green)">Low</span>';
+  return `
+  <tr>
+    <td style="font-weight:500">${c.name}</td>
+    <td><span class="dot" style="background:${winCol}"></span> <span style="color:${winCol};font-weight:600">${c.prev_winner}</span></td>
+    <td style="color:var(--muted);font-size:12px">Runner-up</td>
+    <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber)">+${c.prev_margin.toLocaleString()}</td>
+    <td>${risk}</td>
+  </tr>`;
+}).join('');
+</script>
+</body>
+</html>

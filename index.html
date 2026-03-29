@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN Elections 2026 – Home</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="topbar"></div>
+<div id="navbar"></div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="election-tag">Tamil Nadu Assembly Election 2026 · 234 Constituencies · <span>Apr 23, 2026, Thursday</span></div>
+    <h1 class="page-title">2026 Tamil Nadu Assembly Election</h1>
+    <p class="page-subtitle">Live data dashboard — candidates, alliances, elector statistics, and constituency-level insights.</p>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- KPI Stats -->
+  <div class="stats-grid" id="kpi-grid"></div>
+
+  <!-- Charts Row -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <div class="chart-box-title">Alliance Seat Share</div>
+      <canvas id="allianceChart" height="220"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Candidates by Party (Top 9)</div>
+      <canvas id="partyChart" height="220"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Candidates by Gender</div>
+      <canvas id="genderChart" height="220"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Elector Distribution (Gender)</div>
+      <canvas id="electorChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Election Schedule</span>
+    </div>
+    <div class="table-wrap">
+      <table class="schedule-table">
+        <thead><tr><th>Event</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="schedule-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Key Constituencies -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Key Constituencies</span>
+      <a class="section-action" href="constituencies.html">View All 234 →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Constituency</th>
+            <th>District</th>
+            <th>2021 Margin</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="key-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<div id="footer"></div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+
+document.getElementById('topbar').innerHTML = getTopbarHTML();
+document.getElementById('navbar').innerHTML = getNavHTML('index.html');
+document.getElementById('footer').innerHTML = getFooterHTML();
+
+// KPI cards
+const kpis = [
+  { label:"Total Seats",       value:"234",    sub:"Assembly constituencies" },
+  { label:"Candidates",        value:"2,812",  sub:"Across all parties" },
+  { label:"Parties",           value:"87",     sub:"Including independents" },
+  { label:"Electors",          value:"6.23 Cr",sub:"Registered voters" },
+  { label:"Women Candidates",  value:"342",    sub:"12.1% of total" },
+  { label:"Est. Turnout",      value:"73.4%",  sub:"Projected (2021: 72.8%)" }
+];
+
+document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+  <div class="stat-card">
+    <div class="stat-label">${k.label}</div>
+    <div class="stat-value">${k.value}</div>
+    <div class="stat-sub">${k.sub}</div>
+  </div>
+`).join('');
+
+// Schedule
+const today = new Date();
+document.getElementById('schedule-tbody').innerHTML = DATA.schedule.map(s => {
+  const d = new Date(s.date);
+  const diff = Math.ceil((d - today) / 86400000);
+  const isPast = diff < 0;
+  const isToday = diff === 0;
+  const cls = isToday ? ' class="today-row"' : '';
+  const status = isPast ? '<span style="color:var(--muted)">Completed</span>'
+               : isToday ? '<span style="color:var(--amber)">Today</span>'
+               : `<span style="color:var(--accent2)">${diff}d away</span>`;
+  return `<tr${cls}><td>${s.event}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${s.date}</td><td>${status}</td></tr>`;
+}).join('');
+
+// Key constituencies
+document.getElementById('key-tbody').innerHTML = DATA.keyConstituencies.map(c => `
+  <tr>
+    <td><a href="constituencies.html" style="color:var(--accent2);text-decoration:none;font-weight:500">${c.name}</a></td>
+    <td style="color:var(--muted)">${c.district}</td>
+    <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green)">${c.margin2021.toLocaleString()}</td>
+    <td style="color:var(--muted);font-size:12px">${c.note}</td>
+  </tr>
+`).join('');
+
+// Charts
+const chartDefaults = {
+  plugins: { legend: { labels: { color:'#7a8ba8', font: { size:11 } } } }
+};
+
+// Alliance doughnut
+new Chart(document.getElementById('allianceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: DATA.alliances.map(a => a.name),
+    datasets: [{ data: DATA.alliances.map(a => a.seats), backgroundColor: DATA.alliances.map(a => a.color), borderWidth:2, borderColor:'#131720' }]
+  },
+  options: { ...chartDefaults, cutout:'65%' }
+});
+
+// Party bar
+const topParties = DATA.parties.slice(0,9);
+new Chart(document.getElementById('partyChart'), {
+  type: 'bar',
+  data: {
+    labels: topParties.map(p => p.name),
+    datasets: [{ data: topParties.map(p => p.candidates), backgroundColor: topParties.map(p => p.color), borderRadius:3, borderSkipped:false }]
+  },
+  options: {
+    ...chartDefaults,
+    indexAxis:'y',
+    plugins: { legend: { display:false } },
+    scales: {
+      x: { grid: { color:'#252d3d' }, ticks: { color:'#7a8ba8' } },
+      y: { grid: { display:false }, ticks: { color:'#e2e8f0', font:{size:11} } }
+    }
+  }
+});
+
+// Gender pie
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Male','Female'],
+    datasets: [{ data:[2470, 342], backgroundColor:['#3b82f6','#f472b6'], borderWidth:2, borderColor:'#131720' }]
+  },
+  options: { ...chartDefaults, cutout:'55%' }
+});
+
+// Elector
+new Chart(document.getElementById('electorChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Male','Female'],
+    datasets: [{ data:[3.14, 3.09], backgroundColor:['#3b82f6','#f472b6'], borderWidth:2, borderColor:'#131720' }]
+  },
+  options: { ...chartDefaults, cutout:'55%' }
+});
+
+</script>
+</body>
+</html>
